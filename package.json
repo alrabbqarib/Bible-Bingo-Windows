@@ -24,8 +24,10 @@
       "index.html"
     ],
     "win": {
-      "icon": "bible-bingo-icon.ico",
-      "target": ["nsis"],
+      "icon": "bible-22bingo-icon.ico",
+      "target": [
+        "nsis"
+      ],
       "artifactName": "Bible-Bingo-Setup-${version}.${ext}"
     },
     "nsis": {
