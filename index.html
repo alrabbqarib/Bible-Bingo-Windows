@@ -1,0 +1,321 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bible Bingo | بينكو الكتاب المقدس</title>
+<meta name="theme-color" content="#102b63">
+<meta name="description" content="لعبة بينكو الكتاب المقدس بالعربية والفرنسية">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bible Bingo">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ec;color:#17233b;font-family:Arial,sans-serif}header{background:#102b63;color:white;text-align:center;padding:18px;border-bottom:5px solid #c8a96a}h1{margin:0}main{max-width:980px;margin:16px auto;padding:0 12px}.panel,.card{background:white;border:1px solid #ddd6c8;border-radius:12px;padding:14px;margin-bottom:12px}label{display:block;font-weight:bold;margin:10px 0 5px}select,button,input{font:inherit;padding:10px;border-radius:8px;border:1px solid #bbb}select{width:100%}input[type=number]{width:100%;max-width:220px;background:#fff;color:#17233b}button{background:#102b63;color:white;border:0;margin:4px;cursor:pointer}.secondary{background:#e8e2d5;color:#17233b}.row{display:flex;flex-wrap:wrap;gap:6px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}.card{border:2px solid #c8a96a;break-inside:avoid;min-width:0;overflow:hidden}.card h3{text-align:center;color:#102b63;margin:2px 0 9px}.grid{display:grid;width:100%;min-width:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.cell{min-width:0;overflow-wrap:anywhere;min-height:55px;border:1px solid #c8c8c8;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:12px;white-space:pre-line}.cell.called{background:#bfe8c9!important;border:2px solid #16834a;color:#103d24;font-weight:bold}.free{background:#f3e8cb;font-weight:bold}.winner{border-color:#16834a}.q{font-size:19px;line-height:1.55}.answer{display:none;background:#f4efdf;border-radius:8px;padding:10px;margin-top:8px}.hint{font-size:13px;color:#555}.no-print{}@media print{body{background:white}header,.controls,#game{display:none!important}main{max-width:none;margin:0;padding:0}.cards{grid-template-columns:repeat(2,1fr);gap:8px}.card{box-shadow:none}}
+</style></head><body><header><h1>Bible Bingo | بينكو الكتاب المقدس</h1><p>نسخة عشوائية لتوليد البطاقات وفحص الفائز</p></header><main>
+<section class="panel controls"><p>اختر موضوع الأسئلة واللغة وعدد البطاقات، ثم اضغط «إنشاء». تُنشأ البطاقات عشوائياً وتُسحب الأسئلة دون تكرار خلال الجولة. لا توجد بطاقة مضمونة الفوز.</p>
+<label>موضوع الأسئلة / Thème des questions</label><select id="category"><option value="nt">العهد الجديد / Nouveau Testament</option><option value="ot">العهد القديم / Ancien Testament</option><option value="all">العهد القديم والعهد الجديد / Les deux Testaments</option><option value="prayer">الصوم والصلاة / Jeûne et prière</option></select>
+<label>اللغة / Langue</label><select id="lang"><option value="ar">العربية</option><option value="fr">Français</option><option value="both">العربية والفرنسية</option></select>
+<label for="count">عدد البطاقات / Nombre de cartes</label><input id="count" type="number" min="1" max="500" step="1" value="10" inputmode="numeric"><p class="hint">يمكنك اختيار أي عدد من 1 إلى 500 بطاقة، بما فيها 100 بطاقة أو أكثر.</p>
+<div class="row"><button onclick="generate()">إنشاء البطاقات / Générer</button><button onclick="downloadCards()" class="secondary">تحميل البطاقات / Télécharger</button><button onclick="window.print()" class="secondary">طباعة أو حفظ PDF</button></div>
+<p class="hint">مهم: اطبع البطاقات بعد الإنشاء. «تحميل البطاقات» ينزّل ملف HTML مستقلّاً للبطاقات. ومن نافذة الطباعة اختر «حفظ بصيغة PDF» إذا أردت ملف PDF.</p></section>
+<section class="panel" id="game"><h2>إدارة المسابقة وفحص الفوز</h2><p class="hint">🟩 عند طرح سؤال، تتحول خانة جوابه إلى اللون الأخضر في جميع البطاقات التي تحتوي عليه.</p>
+<p class="hint">بعد كل سؤال اضغط «السؤال التالي» ليُسجَّل ضمن الأسئلة المطروحة. وعندما يعلن لاعب «بينكو»، اختر رقم بطاقته واضغط «فحص البطاقة».</p>
+<label>رقم البطاقة التي أعلنت الفوز</label><select id="checkCard"></select>
+<button onclick="checkWinner()">فحص البطاقة / Vérifier le Bingo</button><div id="checkResult" class="answer" style="display:block"></div>
+<h2>ترتيب الأسئلة / Ordre des questions</h2><p class="hint">تُختار الأسئلة من الموضوع المحدد عشوائياً، ولا يتكرر السؤال خلال الجولة.</p><div id="qorder"></div><button onclick="nextQ()">السؤال التالي / Question suivante</button><button class="secondary" onclick="speakCurrent()">🔊 استمع إلى السؤال / Écouter la question</button><button class="secondary" onclick="stopSpeech()">إيقاف الصوت / Arrêter</button><span id="speechStatus" class="hint" aria-live="polite"></span><button class="secondary" onclick="reveal()">إظهار الجواب</button><div id="current" class="q"></div><div id="ans" class="answer"></div></section>
+<section id="cards" class="cards"></section></main>
+<script>
+const NT_MATTHEW=[["من هم فقراء الروح؟", "فقراء الروح", "Qui sont les pauvres en esprit ?", "Les pauvres en esprit", "متى 5:3"], ["ماذا يرث الودعاء؟", "الأرض", "Que recevront les doux ?", "La terre", "متى 5:5"], ["من يشبعهم الله؟", "الجياع والعطاش إلى البر", "Qui Dieu rassasiera-t-il ?", "Ceux qui ont faim et soif de justice", "متى 5:6"], ["من يُدعى أبناء الله؟", "صانعو السلام", "Qui seront appelés fils de Dieu ?", "Ceux qui procurent la paix", "متى 5:9"], ["بماذا شبّه يسوع تلاميذه؟", "ملح الأرض ونور العالم", "À quoi Jésus compare-t-il ses disciples ?", "Au sel de la terre et à la lumière du monde", "متى 5:13-14"], ["أين يوضع السراج؟", "على المنارة", "Où place-t-on la lampe ?", "Sur le chandelier", "متى 5:15"], ["ماذا تمجّد الأعمال الصالحة؟", "الآب الذي في السماوات", "Qui les bonnes œuvres glorifient-elles ?", "Le Père qui est dans les cieux", "متى 5:16"], ["هل جاء يسوع لينقض الناموس أم ليكمل؟", "ليكمل", "Jésus est-il venu abolir ou accomplir la loi ?", "L’accomplir", "متى 5:17"], ["ماذا نفعل قبل تقديم القربان إذا تذكرنا خصومة؟", "نصالح أخانا", "Que faire avant l’offrande si un frère a quelque chose contre nous ?", "Se réconcilier avec son frère", "متى 5:23-24"], ["ماذا نعمل تجاه أعدائنا؟", "نحبهم", "Que devons-nous faire envers nos ennemis ?", "Les aimer", "متى 5:44"], ["لمن نصلي؟", "لمن يسيئون إلينا ويطردوننا", "Pour qui devons-nous prier ?", "Pour ceux qui nous maltraitent et nous persécutent", "متى 5:44"], ["كيف نكون مثل أبينا السماوي؟", "كاملين", "Comment devons-nous être comme notre Père céleste ?", "Parfaits", "متى 5:48"], ["ما الذي حذّر منه يسوع في متى 5:22؟", "الغضب والإهانة", "Contre quoi Jésus met-il en garde en Matthieu 5:22 ?", "La colère et l’insulte", "متى 5:22"], ["أين ينبغي أن يضيء نورنا؟", "قدام الناس", "Où notre lumière doit-elle briller ?", "Devant les hommes", "متى 5:16"], ["ماذا نفعل لمن يطلب أن يقترض منا؟", "لا نعرض عنه", "Que faire à celui qui veut emprunter ?", "Ne pas se détourner de lui", "متى 5:42"], ["هل نحب القريب فقط؟", "لا، نحب الأعداء أيضاً", "Aimons-nous seulement notre prochain ?", "Non, aussi nos ennemis", "متى 5:44"], ["بماذا شبّه يسوع التلاميذ في العالم؟", "النور", "Quelle image Jésus utilise-t-il pour ses disciples dans le monde ?", "La lumière", "متى 5:14"], ["ماذا قال عن الحلف؟", "لا تحلفوا البتة", "Que dit Jésus au sujet des serments ?", "Ne jurez pas du tout", "متى 5:34"], ["ماذا تكون كلمتنا بحسب تعليم يسوع؟", "نعم نعم، لا لا", "Quelle doit être notre parole ?", "Oui, oui ; non, non", "متى 5:37"], ["ماذا قال يسوع عن العين؟", "العين بالعين ذُكرَت ثم دعا لعدم مقاومة الشرير", "Quelle ancienne règle est évoquée ?", "Œil pour œil, puis Jésus enseigne de ne pas rendre le mal", "متى 5:38-39"], ["ماذا نفعل إذا لطمنا أحد على خدنا الأيمن؟", "نحوّل له الآخر أيضاً", "Que faire si quelqu’un nous frappe sur la joue droite ?", "Présenter aussi l’autre joue", "متى 5:39"], ["ماذا نفعل لمن يسخرنا ميلاً واحداً؟", "نذهب معه اثنين", "Que faire si quelqu’un nous force à faire un mille ?", "En faire deux avec lui", "متى 5:41"], ["ماذا نعطي لمن يسألنا؟", "نعطيه", "Que faire à celui qui demande ?", "Lui donner", "متى 5:42"], ["على من يشرق الله شمسه؟", "على الأشرار والصالحين", "Sur qui Dieu fait-il lever son soleil ?", "Sur les méchants et les bons", "متى 5:45"], ["من يحبون الذين يحبونهم فقط؟", "العشارون أيضاً", "Qui aiment aussi ceux qui les aiment ?", "Les publicains aussi", "متى 5:46"]];
+
+const OT=[
+["من خلق السماوات والأرض؟","الله","Qui a créé les cieux et la terre ?","Dieu","تكوين 1:1"],
+["ماذا خلق الله في اليوم الأول؟","النور","Qu’a créé Dieu le premier jour ?","La lumière","تكوين 1:3-5"],
+["من كان أول إنسان؟","آدم","Quel fut le premier homme ?","Adam","تكوين 2:7"],
+["من كانت أول امرأة؟","حواء","Quelle fut la première femme ?","Ève","تكوين 2:22"],
+["من بنى الفلك؟","نوح","Qui a construit l’arche ?","Noé","تكوين 6:14"],
+["ما العلامة التي جعلها الله عهداً مع نوح؟","قوس قزح","Quel signe Dieu a-t-il donné comme alliance avec Noé ?","L’arc-en-ciel","تكوين 9:13"],
+["من هو أبو المؤمنين؟","إبراهيم","Qui est appelé le père des croyants ?","Abraham","رومية 4:11-12"],
+["ماذا وعد الله إبراهيم أن يجعل نسله؟","كثيراً كنجوم السماء","Que promet Dieu au sujet de la descendance d’Abraham ?","Aussi nombreuse que les étoiles du ciel","تكوين 15:5"],
+["من هو ابن إبراهيم وسارة؟","إسحاق","Quel est le fils d’Abraham et de Sara ?","Isaac","تكوين 21:3"],
+["ماذا رأى يعقوب في حلمه؟","سلماً وملائكة صاعدة ونازلة","Qu’a vu Jacob dans son rêve ?","Une échelle et des anges qui montaient et descendaient","تكوين 28:12"],
+["ماذا كان عمل يوسف في مصر؟","صار مسؤولاً بعد فرعون","Quelle fonction Joseph a-t-il occupée en Égypte ?","Il est devenu gouverneur après Pharaon","تكوين 41:40-41"],
+["من أخرج بني إسرائيل من مصر؟","موسى","Qui a fait sortir les Israélites d’Égypte ?","Moïse","خروج 3:10"],
+["ماذا انشق أمام بني إسرائيل؟","البحر الأحمر","Quelle mer s’est ouverte devant les Israélites ?","La mer Rouge","خروج 14:21-22"],
+["ماذا أكل الشعب في البرية؟","المنّ","Qu’a mangé le peuple dans le désert ?","La manne","خروج 16:15"],
+["كم وصية أعطى الله لموسى؟","عشر وصايا","Combien de commandements Dieu a-t-il donnés à Moïse ?","Dix commandements","خروج 20:1-17"],
+["على أي جبل تسلّم موسى الوصايا؟","جبل سيناء","Sur quelle montagne Moïse a-t-il reçu les commandements ?","Le mont Sinaï","خروج 19:20؛ 20:1"],
+["من كان أخا موسى والمتحدث باسمه؟","هارون","Qui était le frère et le porte-parole de Moïse ?","Aaron","خروج 4:14-16"],
+["من قاد الشعب بعد موت موسى؟","يشوع","Qui a conduit le peuple après la mort de Moïse ?","Josué","يشوع 1:1-2"],
+["ماذا حدث لأسوار أريحا؟","سقطت بعد دوران الشعب وهتافه","Qu’est-il arrivé aux murailles de Jéricho ?","Elles sont tombées après les tours et les cris du peuple","يشوع 6:20"],
+["من هزم جليات؟","داود","Qui a vaincu Goliath ?","David","صموئيل الأول 17:50"],
+["بماذا هزم داود جليات؟","بالمقلاع والحجر","Avec quoi David a-t-il vaincu Goliath ?","Avec une fronde et une pierre","صموئيل الأول 17:49-50"],
+["من طلب من الله الحكمة؟","سليمان","Qui a demandé la sagesse à Dieu ?","Salomon","الملوك الأول 3:9-12"],
+["من ابتلعه حوت عظيم؟","يونان","Qui a été avalé par un grand poisson ?","Jonas","يونان 1:17"],
+["من صلّى داخل جب الأسود؟","دانيال","Qui a prié dans la fosse aux lions ?","Daniel","دانيال 6:10"],
+["من بقي أميناً لله في أتون النار؟","شدرخ وميشخ وعبدنغو","Qui est resté fidèle à Dieu dans la fournaise ?","Shadrak, Méshak et Abed-Nego","دانيال 3:16-25"]
+];
+const NT_EXTRA=[
+["في أي مدينة وُلد يسوع؟","بيت لحم","Dans quelle ville Jésus est-il né ?","Bethléem","متى 2:1"],
+["من هي أم يسوع؟","مريم العذراء","Qui est la mère de Jésus ?","La Vierge Marie","لوقا 1:30-31"],
+["من عمّد يسوع؟","يوحنا المعمدان","Qui a baptisé Jésus ?","Jean-Baptiste","متى 3:13"],
+["أين صام يسوع أربعين يوماً؟","في البرية","Où Jésus a-t-il jeûné pendant quarante jours ?","Dans le désert","متى 4:1-2"],
+["كم رسولاً اختار يسوع؟","اثني عشر","Combien d’apôtres Jésus a-t-il choisis ?","Douze","لوقا 6:13"],
+["من مشى على الماء نحو يسوع؟","بطرس","Qui a marché sur l’eau vers Jésus ?","Pierre","متى 14:28-29"],
+["ماذا فعل يسوع بخمسة أرغفة وسمكتين؟","أطعم جمعاً كثيراً","Qu’a fait Jésus avec cinq pains et deux poissons ?","Il a nourri une grande foule","متى 14:17-21"],
+["من صعد إلى شجرة جميزة ليرى يسوع؟","زكا","Qui est monté sur un sycomore pour voir Jésus ?","Zachée","لوقا 19:2-4"],
+["من أقام يسوع من الموت بعد أربعة أيام؟","لعازر","Qui Jésus a-t-il ressuscité après quatre jours ?","Lazare","يوحنا 11:39-44"],
+["ما اسم التلميذ الذي أنكر يسوع ثلاث مرات؟","بطرس","Quel disciple a renié Jésus trois fois ?","Pierre","لوقا 22:54-62"],
+["من سلّم يسوع؟","يهوذا الإسخريوطي","Qui a livré Jésus ?","Judas Iscariote","متى 26:14-16"],
+["ماذا قال يسوع على الصليب طالباً للآب؟","اغفر لهم لأنهم لا يعلمون ماذا يفعلون","Que demande Jésus au Père sur la croix ?","Pardonne-leur, car ils ne savent pas ce qu’ils font","لوقا 23:34"],
+["في أي يوم قام يسوع من بين الأموات؟","في اليوم الثالث","Quel jour Jésus est-il ressuscité ?","Le troisième jour","لوقا 24:6-7"],
+["من رأى القبر فارغاً أولاً بحسب إنجيل يوحنا؟","مريم المجدلية","Qui a vu le tombeau vide en premier selon Jean ?","Marie de Magdala","يوحنا 20:1"],
+["بماذا أمر يسوع تلاميذه قبل صعوده؟","أن يكرزوا بالإنجيل لجميع الأمم","Quel ordre Jésus a-t-il donné avant son ascension ?","Annoncer l’Évangile à toutes les nations","متى 28:19-20"],
+["ماذا حلّ على التلاميذ يوم الخمسين؟","الروح القدس","Qui est descendu sur les disciples le jour de la Pentecôte ?","Le Saint-Esprit","أعمال 2:1-4"],
+["من اهتدى في الطريق إلى دمشق؟","شاول الذي صار بولس","Qui s’est converti sur le chemin de Damas ?","Saul, devenu Paul","أعمال 9:3-6"],
+["من كان أول شهيد مسيحي؟","استفانوس","Qui est considéré comme le premier martyr chrétien ?","Étienne","أعمال 7:59-60"],
+["من شرح الخصي الحبشي له النبوة؟","فيلبس","Qui a expliqué la prophétie à l’eunuque éthiopien ?","Philippe","أعمال 8:30-35"],
+["ما الثمرة الأولى المذكورة للروح؟","المحبة","Quel est le premier fruit de l’Esprit mentionné ?","L’amour","غلاطية 5:22"],
+["ماذا يقول الكتاب عن أجرة الخطية؟","موت","Que dit l’Écriture au sujet du salaire du péché ?","La mort","رومية 6:23"],
+["ما أعظم الفضائل الثلاث بحسب بولس؟","المحبة","Quelle est la plus grande des trois vertus selon Paul ?","L’amour","كورنثوس الأولى 13:13"],
+["بماذا شبّه بولس الكنيسة؟","جسد المسيح","À quoi Paul compare-t-il l’Église ?","Au corps du Christ","كورنثوس الأولى 12:27"],
+["ماذا ينبغي أن نلبس بحسب أفسس 6؟","سلاح الله الكامل","Que devons-nous revêtir selon Éphésiens 6 ?","L’armure complète de Dieu","أفسس 6:11"],
+["من هو الطريق والحق والحياة؟","يسوع المسيح","Qui est le chemin, la vérité et la vie ?","Jésus-Christ","يوحنا 14:6"]
+];
+const PRAYER=[
+["كم يوماً صام موسى على الجبل؟","أربعين يوماً وأربعين ليلة","Combien de temps Moïse a-t-il jeûné sur la montagne ?","Quarante jours et quarante nuits","خروج 34:28"],
+["كم يوماً صام إيليا قبل وصوله إلى حوريب؟","أربعين يوماً وأربعين ليلة","Combien de temps Élie a-t-il marché après avoir mangé ?","Quarante jours et quarante nuits","الملوك الأول 19:8"],
+["كم يوماً صام أهل نينوى بعد إنذار يونان؟","أعلنوا صوماً","Qu’ont proclamé les habitants de Ninive après l’avertissement de Jonas ?","Un jeûne","يونان 3:5"],
+["ماذا طلب دانيال من الله بالصوم والصلاة؟","فهم الرؤيا والحكمة","Que cherchait Daniel par la prière et le jeûne ?","La compréhension et la sagesse","دانيال 9:3؛ 10:2-3"],
+["ماذا قال يسوع عن الصوم؟","أن يكون لله لا لطلب مديح الناس","Que dit Jésus au sujet du jeûne ?","Qu’il soit offert à Dieu, non pour être vu des hommes","متى 6:16-18"],
+["أين يطلب يسوع أن نصلي؟","في المخدع مع إغلاق الباب","Où Jésus conseille-t-il de prier ?","Dans sa chambre, porte fermée","متى 6:6"],
+["بماذا تبدأ الصلاة الربانية؟","أبانا الذي في السماوات","Par quels mots commence le Notre Père ?","Notre Père qui es aux cieux","متى 6:9"],
+["ماذا نطلب في الصلاة الربانية عن خبزنا؟","خبزنا كفافنا أعطنا اليوم","Que demandons-nous pour notre pain dans le Notre Père ?","Donne-nous aujourd’hui notre pain quotidien","متى 6:11"],
+["ماذا يعلمنا يسوع أن نفعل لأعدائنا؟","نصلي لأجل الذين يضطهدوننا","Que nous enseigne Jésus à faire pour nos ennemis ?","Prier pour ceux qui nous persécutent","متى 5:44"],
+["ماذا فعل يسوع قبل اختيار الاثني عشر؟","قضى الليل في الصلاة","Qu’a fait Jésus avant de choisir les Douze ?","Il a passé la nuit en prière","لوقا 6:12-13"],
+["ماذا فعل يسوع في بستان جثسيماني؟","صلّى إلى الآب","Qu’a fait Jésus au jardin de Gethsémani ?","Il a prié le Père","متى 26:36-39"],
+["ماذا طلب يسوع من التلاميذ في جثسيماني؟","اسهروا وصلّوا","Que demande Jésus à ses disciples à Gethsémani ?","Veillez et priez","متى 26:41"],
+["كم مرة طلب يسوع من الآب أن تعبر عنه الكأس؟","ثلاث مرات","Combien de fois Jésus a-t-il prié au sujet de la coupe ?","Trois fois","متى 26:39-44"],
+["ماذا فعلت حنة في الهيكل؟","كانت تعبد الله بأصوام وطلبات","Que faisait Anne dans le Temple ?","Elle servait Dieu par des jeûnes et des prières","لوقا 2:37"],
+["ماذا فعلت الكنيسة في أنطاكية قبل إرسال برنابا وشاول؟","صامت وصلّت","Qu’a fait l’Église d’Antioche avant d’envoyer Barnabas et Saul ?","Elle a jeûné et prié","أعمال 13:2-3"],
+["ماذا فعل بولس وبرنابا في الكنائس عند اختيار القسوس؟","صلّيا وصاما","Que faisaient Paul et Barnabas en établissant des anciens ?","Ils priaient et jeûnaient","أعمال 14:23"],
+["ماذا يطلب يعقوب من المؤمن المريض؟","أن يدعو قسوس الكنيسة ليصلّوا عليه","Que conseille Jacques au croyant malade ?","Qu’il appelle les anciens pour prier sur lui","يعقوب 5:14"],
+["ماذا تفعل صلاة الإيمان؟","تخلّص المريض والرب يقيمه","Que fait la prière de la foi ?","Elle sauve le malade et le Seigneur le relève","يعقوب 5:15"],
+["ماذا يقول يعقوب عن الصلاة الحارة؟","لها فعل قوي","Que dit Jacques de la prière fervente ?","Elle a une grande efficacité","يعقوب 5:16"],
+["ماذا ينبغي أن نفعل بلا انقطاع؟","نصلّي","Que devons-nous faire sans cesse ?","Prier","تسالونيكي الأولى 5:17"],
+["بماذا نواجه القلق بحسب فيلبي؟","الصلاة والطلبة مع الشكر","Comment répondre à l’inquiétude selon Philippiens ?","Par la prière, la supplication et l’action de grâce","فيلبي 4:6"],
+["ماذا يطلب بولس أن نلبس في أفسس 6؟","سلاح الله الكامل","Que demande Paul de revêtir en Éphésiens 6 ?","L’armure complète de Dieu","أفسس 6:11"],
+["ما الذي يرافق الصوم المقبول بحسب إشعياء 58؟","فك قيود الظلم وإطعام الجائع","Qu’accompagne le jeûne agréable à Dieu selon Ésaïe 58 ?","Délier les chaînes de l’injustice et nourrir l’affamé","إشعياء 58:6-7"],
+["ماذا طلب الرب من الشعب في يوئيل؟","الرجوع إليه بكل القلب بالصوم والبكاء","Que demande le Seigneur au peuple dans Joël ?","Revenir à lui de tout son cœur, dans le jeûne et les larmes","يوئيل 2:12"],
+["ماذا قال يسوع عن نوع من الشياطين في بعض الترجمات؟","لا يخرج إلا بالصلاة والصوم","Que dit Jésus au sujet de certains esprits dans certaines traductions ?","Ils ne sortent que par la prière et le jeûne","متى 17:21"]
+];
+let QA=[];
+function selectedBank(){
+ const c=document.getElementById('category').value;
+ if(c==='ot') return OT;
+ if(c==='all') return [...OT,...NT_MATTHEW,...NT_EXTRA];
+ if(c==='prayer') return PRAYER;
+ return [...NT_MATTHEW,...NT_EXTRA];
+}
+
+let callOrder=[],priorityRemaining=[],restRemaining=[],pos=-1,lang='ar',cardData=[],called=new Set(),currentQuestion=null;
+const lines=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],[0,6,12,18,24],[4,8,12,16,20]];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function safeOtherCard(firstFive){
+ let positions=[0,1,2,3,4,5,6,7,8,9,10,11,13,14,15,16,17,18,19,20,21,22,23,24];
+ for(let tries=0;tries<500;tries++){
+  let p=shuffle(positions).slice(0,5);let marked=new Set([...p,12]);
+  if(!lines.some(line=>line.every(x=>marked.has(x))))return p;
+ }
+ return [0,2,5,7,10];
+}
+function generate(){
+  QA=selectedBank();
+  lang=document.getElementById('lang').value;
+  callOrder=shuffle(QA);
+  pos=-1;
+  priorityRemaining=[];
+  restRemaining=shuffle([...callOrder]);
+  const root=document.getElementById('cards');
+  root.innerHTML='';
+  cardData=[];
+  called.clear();
+  const countInput=document.getElementById('count');
+  let n=Math.floor(Number(countInput.value));
+  if(!Number.isFinite(n) || n<1){alert('اختر عدداً صحيحاً يبدأ من 1. / Choisissez un nombre entier à partir de 1.');countInput.focus();return;}
+  if(n>500){alert('الحد الأقصى حالياً هو 500 بطاقة لتبقى الطباعة والتحميل مستقرين. / Le maximum actuel est de 500 cartes.');countInput.value=500;n=500;}
+  countInput.value=n;
+
+  for(let k=0;k<n;k++){
+    // Every card gets its own random selection and layout.
+    // The center square is free; no card is designated as the winner.
+    const chosen=shuffle(QA).slice(0,24);
+    const cells=new Array(25);
+    let ix=0;
+    for(let p=0;p<25;p++){
+      if(p===12) continue;
+      cells[p]=chosen[ix++];
+    }
+    cardData.push(cells);
+
+    let card=document.createElement('article');
+    card.className='card';
+    let h=document.createElement('h3');
+    h.textContent=(lang==='fr'?'Carte ':'بطاقة ')+(k+1);
+    card.appendChild(h);
+    let grid=document.createElement('div');
+    grid.className='grid';
+    for(let p=0;p<25;p++){
+      let d=document.createElement('div');
+      d.className='cell'+(p===12?' free':'');
+      if(p===12)d.textContent=lang==='fr'?'LIBRE':lang==='both'?'مجاني\\nLIBRE':'مجاني';
+      else d.textContent=answer(cells[p]);
+      grid.appendChild(d);
+    }
+    card.appendChild(grid);
+    root.appendChild(card);
+  }
+
+  document.getElementById('qorder').textContent='اضغط «السؤال التالي» لسحب سؤال عشوائي. لن يتكرر السؤال خلال الجولة، ويمكن لأي بطاقة أن تفوز.';
+  const sel=document.getElementById('checkCard');
+  sel.innerHTML='';
+  for(let i=0;i<n;i++){
+    let o=document.createElement('option');
+    o.value=i;
+    o.textContent=(lang==='fr'?'Carte ':'البطاقة رقم ')+(i+1);
+    sel.appendChild(o);
+  }
+  document.getElementById('current').textContent='تم إنشاء البطاقات عشوائياً. ابدأ بسحب الأسئلة.';
+  document.getElementById('ans').style.display='none';
+  document.getElementById('checkResult').textContent='لم تُطرح أسئلة بعد.';
+}
+function question(q){return lang==='fr'?q[2]:lang==='both'?q[0]+' / '+q[2]:q[0]}
+function answer(q){return lang==='fr'?q[3]:lang==='both'?q[1]+'\n'+q[3]:q[1]}
+function nextQ(){
+  if(!callOrder.length)generate();
+  if(!restRemaining.length){
+    document.getElementById('current').textContent='انتهت جميع الأسئلة؛ أنشئ جولة جديدة للمتابعة.';
+    return;
+  }
+  stopSpeech();
+  const q=restRemaining.pop();
+  currentQuestion=q;
+  pos++;
+  called.add(q);
+  document.getElementById('current').textContent='السؤال '+(pos+1)+': '+question(q)+' ('+q[4]+')';
+  document.getElementById('ans').textContent='الجواب: '+answer(q)+' — '+q[4];
+  document.getElementById('ans').style.display='none';
+
+  // Highlight the matching answer in every generated card.
+  document.querySelectorAll('#cards .card').forEach((card, cardIndex)=>{
+    const cells=cardData[cardIndex]||[];
+    const cellNodes=card.querySelectorAll('.grid .cell');
+    cells.forEach((cardQuestion, cellIndex)=>{
+      if(cardQuestion===q && cellNodes[cellIndex]) cellNodes[cellIndex].classList.add('called');
+    });
+  });
+
+  document.getElementById('checkResult').textContent='تم تسجيل '+called.size+' سؤالاً مطروحاً. الخانات الخضراء هي الأجوبة التي ظهرت في البطاقات.';
+}
+function checkWinner(){
+  const n=Number(document.getElementById('checkCard').value);
+  const cells=cardData[n];
+  const result=document.getElementById('checkResult');
+  if(!cells){
+    result.textContent='أنشئ البطاقات أولاً.';
+    return;
+  }
+
+  const marked=new Set([12]);
+  cells.forEach((q,i)=>{if(i!==12 && called.has(q))marked.add(i)});
+  const win=lines.find(line=>line.every(i=>marked.has(i)));
+
+  result.innerHTML='';
+  const heading=document.createElement('h3');
+  heading.textContent=win
+    ? '✓ بينكو صحيح! البطاقة رقم '+(n+1)+' أكملت خطاً رابحاً.'
+    : 'لم يكتمل خط فائز بعد في البطاقة رقم '+(n+1)+'.';
+  result.appendChild(heading);
+
+  const summary=document.createElement('p');
+  summary.textContent='الأسئلة المطروحة: '+called.size+' من '+QA.length+
+    '. الخانات الخضراء/المعلّمة أدناه هي الأسئلة التي طُرحت.';
+  result.appendChild(summary);
+
+  const note=document.createElement('p');
+  note.className='hint';
+  note.textContent='راجع الأسئلة والأجوبة الصحيحة لهذه البطاقة. إذا قال اللاعب إن جواباً في بطاقته غير صحيح، يمكنك مقارنة نص السؤال والجواب هنا.';
+  result.appendChild(note);
+
+  const list=document.createElement('ol');
+  list.style.paddingRight='28px';
+  list.style.lineHeight='1.7';
+  cells.forEach((q,i)=>{
+    if(i===12) return;
+    const item=document.createElement('li');
+    const status=called.has(q)?'✓ طُرح السؤال':'لم يُطرح بعد';
+    item.textContent=question(q)+' — الجواب الصحيح: '+answer(q)+' ('+q[4]+') — '+status;
+    if(called.has(q)){
+      item.style.color='#126b36';
+      item.style.fontWeight='bold';
+    }
+    list.appendChild(item);
+  });
+  result.appendChild(list);
+  result.style.display='block';
+  result.style.background=win?'#e2f4e8':'#f4efdf';
+}
+let speechRunId=0;
+let onlineSpeechAudio=null;
+function speakCurrent(){
+  if(!currentQuestion){alert('اسحب السؤال التالي أولاً / Affichez d’abord une question.');return;}
+  const runId=++speechRunId;
+  if(onlineSpeechAudio){onlineSpeechAudio.pause();onlineSpeechAudio.src='';onlineSpeechAudio=null;}
+  // Read the language selector at playback time (not only when cards were generated).
+  // This lets the host change to French/bilingual mode without rebuilding the cards.
+  lang=document.getElementById('lang').value;
+  const q=currentQuestion;
+  const parts=lang==='fr'
+    ? [{text:q[2],locale:'fr-FR'}]
+    : lang==='both'
+      ? [{text:q[0],locale:'ar'}, {text:q[2],locale:'fr-FR'}]
+      : [{text:q[0],locale:'ar'}];
+  const status=document.getElementById('speechStatus');
+  if(status) status.textContent='جارٍ الاتصال بخدمة الصوت وتشغيل السؤال ببطء… / Connexion au service vocal…';
+  let index=0;
+  function playPart(){
+    if(runId!==speechRunId)return;
+    if(index>=parts.length){if(status)status.textContent='انتهت قراءة السؤال / Lecture terminée.';return;}
+    const part=parts[index++];
+    // Online Google Translate speech endpoint; audio is streamed, not dependent on Windows voices.
+    const url='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+part.locale+'&q='+encodeURIComponent(part.text);
+    const audio=new Audio(url);
+    onlineSpeechAudio=audio;
+    audio.preload='auto';
+    audio.playbackRate=0.76;
+    audio.onended=()=>{if(runId===speechRunId)setTimeout(playPart,250);};
+    audio.onerror=()=>{
+      if(runId!==speechRunId)return;
+      if(status)status.textContent='تعذّر تحميل الصوت من الإنترنت. تحقق من اتصال الإنترنت ثم أعد المحاولة.';
+    };
+    audio.play().then(()=>{
+      if(status)status.textContent=(part.locale==='ar'?'قراءة السؤال بالعربية…':'Lecture de la question en français…');
+    }).catch(()=>{
+      if(runId===speechRunId && status)status.textContent='لم يبدأ الصوت. اسمح بتشغيل الصوت في المتصفح وتأكد من اتصال الإنترنت.';
+    });
+  }
+  playPart();
+}
+function stopSpeech(){
+  speechRunId++;
+  if(onlineSpeechAudio){onlineSpeechAudio.pause();onlineSpeechAudio.currentTime=0;onlineSpeechAudio.src='';onlineSpeechAudio=null;}
+  const status=document.getElementById('speechStatus');
+  if(status)status.textContent='تم إيقاف الصوت / Lecture arrêtée.';
+}
+function reveal(){let a=document.getElementById('ans');if(a.textContent)a.style.display='block'}
+function downloadCards(){
+ const cards=document.getElementById('cards').innerHTML;
+ if(!cards.trim()){alert('أنشئ البطاقات أولاً');return}
+ const css=document.querySelector('style').textContent;
+ const doc='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bible Bingo Cards</title><style>'+css+'</style><body><header><h1>Bible Bingo | بينكو الكتاب المقدس</h1></header><main><section class="cards">'+cards+'</section></main></body></html>';
+ const blob=new Blob([doc],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Bible-Bingo-Cards.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+generate();
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(e=>console.warn('SW registration failed',e)));}</script></body></html>

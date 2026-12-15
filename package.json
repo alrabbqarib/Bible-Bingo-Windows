@@ -1,0 +1,38 @@
+{
+  "name": "bible-bingo",
+  "version": "1.0.0",
+  "description": "Bible Bingo - Arabic and French",
+  "main": "main.js",
+  "author": "Père Paul EESA",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "org.alrabbqarib.biblebingo",
+    "productName": "Bible Bingo",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "artifactName": "Bible-Bingo-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bible Bingo"
+    }
+  }
+}
