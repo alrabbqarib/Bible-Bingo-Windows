@@ -14,7 +14,8 @@
 <label>موضوع الأسئلة / Thème des questions</label><select id="category"><option value="nt">العهد الجديد / Nouveau Testament</option><option value="ot">العهد القديم / Ancien Testament</option><option value="all">العهد القديم والعهد الجديد / Les deux Testaments</option><option value="prayer">الصوم والصلاة / Jeûne et prière</option></select>
 <label>اللغة / Langue</label><select id="lang"><option value="ar">العربية</option><option value="fr">Français</option><option value="both">العربية والفرنسية</option></select>
 <label for="count">عدد البطاقات / Nombre de cartes</label><input id="count" type="number" min="1" max="500" step="1" value="10" inputmode="numeric"><p class="hint">يمكنك اختيار أي عدد من 1 إلى 500 بطاقة، بما فيها 100 بطاقة أو أكثر.</p>
-<div class="row"><button onclick="generate()">إنشاء البطاقات / Générer</button><button onclick="downloadCards()" class="secondary">تحميل البطاقات / Télécharger</button><button onclick="window.print()" class="secondary">طباعة أو حفظ PDF</button></div>
+<div class="row"><button onclick="generate()">إنشاء البطاقات / Générer</button><button onclick="saveRound()" class="secondary">💾 حفظ الجولة</button><button onclick="restoreRound()" class="secondary">📂 استعادة الجولة</button><button onclick="exportRound()" class="secondary">⬇️ تصدير ملف الجولة</button><button onclick="document.getElementById('roundFile').click()" class="secondary">📥 استيراد ملف جولة</button><input id="roundFile" type="file" accept=".json,application/json" style="display:none" onchange="importRound(event)"><button onclick="downloadCards()" class="secondary">تحميل البطاقات / Télécharger</button><button onclick="window.print()" class="secondary">طباعة أو حفظ PDF</button></div>
+<p class="hint">احفظ الجولة بعد إنشاء البطاقات. يُحفظ العمل تلقائياً على هذا الحاسوب أيضاً. وللاحتفاظ بنسخة احتياطية أو نقلها، استخدم «تصدير ملف الجولة» ثم «استيراد ملف جولة».</p>
 <p class="hint">مهم: اطبع البطاقات بعد الإنشاء. «تحميل البطاقات» ينزّل ملف HTML مستقلّاً للبطاقات. ومن نافذة الطباعة اختر «حفظ بصيغة PDF» إذا أردت ملف PDF.</p></section>
 <section class="panel" id="game"><h2>إدارة المسابقة وفحص الفوز</h2><p class="hint">🟩 عند طرح سؤال، تتحول خانة جوابه إلى اللون الأخضر في جميع البطاقات التي تحتوي عليه.</p>
 <p class="hint">بعد كل سؤال اضغط «السؤال التالي» ليُسجَّل ضمن الأسئلة المطروحة. وعندما يعلن لاعب «بينكو»، اختر رقم بطاقته واضغط «فحص البطاقة».</p>
@@ -185,7 +186,117 @@ function generate(){
   document.getElementById('current').textContent='تم إنشاء البطاقات عشوائياً. ابدأ بسحب الأسئلة.';
   document.getElementById('ans').style.display='none';
   document.getElementById('checkResult').textContent='لم تُطرح أسئلة بعد.';
+   saveRound(true);
 }
+
+const ROUND_STORAGE_KEY='bibleBingoSavedRound_v1';
+function qKey(q){return q ? JSON.stringify(q) : null;}
+function roundSnapshot(){
+  return {
+    version:1,
+    savedAt:new Date().toISOString(),
+    category:document.getElementById('category').value,
+    count:cardData.length,
+    lang,
+    QA,
+    callOrder,
+    restRemaining,
+    pos,
+    cardData,
+    called:[...called].map(qKey),
+    currentQuestion:qKey(currentQuestion)
+  };
+}
+function saveRound(silent=false){
+  if(!QA.length || !cardData.length){
+    if(!silent) alert('أنشئ البطاقات أولاً ثم احفظ الجولة.');
+    return false;
+  }
+  try{
+    localStorage.setItem(ROUND_STORAGE_KEY,JSON.stringify(roundSnapshot()));
+    if(!silent) alert('تم حفظ الجولة بنجاح على هذا الحاسوب. يمكنك إغلاق البرنامج وفتحه لاحقاً.');
+    return true;
+  }catch(e){
+    if(!silent) alert('تعذّر الحفظ في المتصفح. استخدم «تصدير ملف الجولة» للاحتفاظ بنسخة.');
+    return false;
+  }
+}
+function restoreRound(){
+  let raw;
+  try{raw=localStorage.getItem(ROUND_STORAGE_KEY);}catch(e){}
+  if(!raw){alert('لا توجد جولة محفوظة على هذا الحاسوب. إذا كان لديك ملف JSON، اضغط «استيراد ملف جولة».');return;}
+  try{loadRoundData(JSON.parse(raw));alert('تمت استعادة الجولة المحفوظة، بالبطاقات وترتيب الأسئلة نفسه.');}
+  catch(e){alert('تعذّرت قراءة الجولة المحفوظة أو أن ملفها غير صالح.');}
+}
+function exportRound(){
+  if(!QA.length || !cardData.length){alert('أنشئ البطاقات أولاً.');return;}
+  const blob=new Blob([JSON.stringify(roundSnapshot(),null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Bible-Bingo-Round.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importRound(event){
+  const file=event.target.files && event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      loadRoundData(JSON.parse(reader.result));
+      saveRound(true);
+      alert('تم استيراد الجولة واستعادتها بنجاح، وحُفظت أيضاً على هذا الحاسوب.');
+    }catch(e){alert('الملف غير صالح أو لا يحتوي على جولة Bible Bingo محفوظة.');}
+    event.target.value='';
+  };
+  reader.onerror=()=>{alert('تعذّر قراءة الملف.');event.target.value='';};
+  reader.readAsText(file);
+}
+function loadRoundData(data){
+  if(!data || data.version!==1 || !Array.isArray(data.QA) || !Array.isArray(data.cardData) || !Array.isArray(data.callOrder) || !Array.isArray(data.restRemaining)) throw new Error('Invalid round');
+  const map=new Map(data.QA.map(q=>[qKey(q),q]));
+  const mapList=list=>list.map(q=>map.get(qKey(q))).filter(Boolean);
+  QA=data.QA;
+  callOrder=mapList(data.callOrder);
+  restRemaining=mapList(data.restRemaining);
+  cardData=data.cardData.map(row=>row.map(q=>q ? map.get(qKey(q)) || null : null));
+  called=new Set((data.called||[]).map(k=>map.get(k)).filter(Boolean));
+  currentQuestion=data.currentQuestion ? map.get(data.currentQuestion)||null : null;
+  pos=Number.isFinite(data.pos)?data.pos:-1;
+  lang=data.lang||'ar';
+  document.getElementById('category').value=data.category||'nt';
+  document.getElementById('lang').value=lang;
+  document.getElementById('count').value=cardData.length;
+  renderRound();
+}
+function renderRound(){
+  const root=document.getElementById('cards');
+  root.innerHTML='';
+  cardData.forEach((cells,k)=>{
+    const card=document.createElement('article');card.className='card';
+    const h=document.createElement('h3');h.textContent=(lang==='fr'?'Carte ':'بطاقة ')+(k+1);card.appendChild(h);
+    const grid=document.createElement('div');grid.className='grid';
+    for(let p=0;p<25;p++){
+      const d=document.createElement('div');
+      d.className='cell'+(p===12?' free':'');
+      if(p===12)d.textContent=lang==='fr'?'LIBRE':lang==='both'?'مجاني\\nLIBRE':'مجاني';
+      else if(cells[p]){d.textContent=answer(cells[p]);if(called.has(cells[p]))d.classList.add('called');}
+      grid.appendChild(d);
+    }
+    card.appendChild(grid);root.appendChild(card);
+  });
+  const sel=document.getElementById('checkCard');sel.innerHTML='';
+  for(let i=0;i<cardData.length;i++){
+    const o=document.createElement('option');o.value=i;o.textContent=(lang==='fr'?'Carte ':'البطاقة رقم ')+(i+1);sel.appendChild(o);
+  }
+  document.getElementById('qorder').textContent='تمت استعادة الجولة. الأسئلة المتبقية: '+restRemaining.length+'؛ الأسئلة المطروحة: '+called.size+'.';
+  document.getElementById('current').textContent=currentQuestion
+    ? 'السؤال '+(pos+1)+': '+question(currentQuestion)+' ('+currentQuestion[4]+')'
+    : 'تمت استعادة البطاقات. ابدأ بسحب السؤال التالي.';
+  const ans=document.getElementById('ans');
+  ans.textContent=currentQuestion?'الجواب: '+answer(currentQuestion)+' — '+currentQuestion[4]:'';
+  ans.style.display='none';
+  document.getElementById('checkResult').textContent='تمت استعادة '+called.size+' سؤالاً مطروحاً.';
+}
+
 function question(q){return lang==='fr'?q[2]:lang==='both'?q[0]+' / '+q[2]:q[0]}
 function answer(q){return lang==='fr'?q[3]:lang==='both'?q[1]+'\n'+q[3]:q[1]}
 function nextQ(){
@@ -213,6 +324,7 @@ function nextQ(){
   });
 
   document.getElementById('checkResult').textContent='تم تسجيل '+called.size+' سؤالاً مطروحاً. الخانات الخضراء هي الأجوبة التي ظهرت في البطاقات.';
+   saveRound(true);
 }
 function checkWinner(){
   const n=Number(document.getElementById('checkCard').value);
@@ -317,5 +429,5 @@ function downloadCards(){
  const doc='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bible Bingo Cards</title><style>'+css+'</style><body><header><h1>Bible Bingo | بينكو الكتاب المقدس</h1></header><main><section class="cards">'+cards+'</section></main></body></html>';
  const blob=new Blob([doc],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Bible-Bingo-Cards.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
-generate();
+if(localStorage.getItem(ROUND_STORAGE_KEY)){restoreRound();}else{generate();}
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(e=>console.warn('SW registration failed',e)));}</script></body></html>
