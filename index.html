@@ -8,22 +8,84 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bible Bingo">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f2ec;color:#17233b;font-family:Arial,sans-serif}header{background:#102b63;color:white;text-align:center;padding:18px;border-bottom:5px solid #c8a96a}h1{margin:0}main{max-width:980px;margin:16px auto;padding:0 12px}.panel,.card{background:white;border:1px solid #ddd6c8;border-radius:12px;padding:14px;margin-bottom:12px}label{display:block;font-weight:bold;margin:10px 0 5px}select,button,input{font:inherit;padding:10px;border-radius:8px;border:1px solid #bbb}select{width:100%}input[type=number]{width:100%;max-width:220px;background:#fff;color:#17233b}button{background:#102b63;color:white;border:0;margin:4px;cursor:pointer}.secondary{background:#e8e2d5;color:#17233b}.row{display:flex;flex-wrap:wrap;gap:6px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}.card{border:2px solid #c8a96a;break-inside:avoid;min-width:0;overflow:hidden}.card h3{text-align:center;color:#102b63;margin:2px 0 9px}.grid{display:grid;width:100%;min-width:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.cell{min-width:0;overflow-wrap:anywhere;min-height:55px;border:1px solid #c8c8c8;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:12px;white-space:pre-line}.cell.called{background:#bfe8c9!important;border:2px solid #16834a;color:#103d24;font-weight:bold}.free{background:#f3e8cb;font-weight:bold}.winner{border-color:#16834a}.q{font-size:19px;line-height:1.55}.answer{display:none;background:#f4efdf;border-radius:8px;padding:10px;margin-top:8px}.hint{font-size:13px;color:#555}.no-print{}@media print{body{background:white}header,.controls,#game{display:none!important}main{max-width:none;margin:0;padding:0}.cards{grid-template-columns:repeat(2,1fr);gap:8px}.card{box-shadow:none}}
-</style></head><body><header><h1>Bible Bingo | بينكو الكتاب المقدس</h1><p>نسخة عشوائية لتوليد البطاقات وفحص الفائز</p></header><main>
-<section class="panel controls"><p>اختر موضوع الأسئلة واللغة وعدد البطاقات، ثم اضغط «إنشاء». تُنشأ البطاقات عشوائياً وتُسحب الأسئلة دون تكرار خلال الجولة. لا توجد بطاقة مضمونة الفوز.</p>
-<label>موضوع الأسئلة / Thème des questions</label><select id="category"><option value="nt">العهد الجديد / Nouveau Testament</option><option value="ot">العهد القديم / Ancien Testament</option><option value="all">العهد القديم والعهد الجديد / Les deux Testaments</option><option value="prayer">الصوم والصلاة / Jeûne et prière</option></select>
-<label>اللغة / Langue</label><select id="lang"><option value="ar">العربية</option><option value="fr">Français</option><option value="both">العربية والفرنسية</option></select>
-<label for="count">عدد البطاقات / Nombre de cartes</label><input id="count" type="number" min="1" max="500" step="1" value="10" inputmode="numeric"><p class="hint">يمكنك اختيار أي عدد من 1 إلى 500 بطاقة، بما فيها 100 بطاقة أو أكثر.</p>
-<div class="row"><button onclick="generate()">إنشاء البطاقات / Générer</button><button onclick="saveRound()" class="secondary">💾 حفظ الجولة</button><button onclick="restoreRound()" class="secondary">📂 استعادة الجولة</button><button onclick="exportRound()" class="secondary">⬇️ تصدير ملف الجولة</button><button onclick="document.getElementById('roundFile').click()" class="secondary">📥 استيراد ملف جولة</button><input id="roundFile" type="file" accept=".json,application/json" style="display:none" onchange="importRound(event)"><button onclick="downloadCards()" class="secondary">تحميل البطاقات / Télécharger</button><button onclick="window.print()" class="secondary">طباعة أو حفظ PDF</button></div>
-<p class="hint">احفظ الجولة بعد إنشاء البطاقات. يُحفظ العمل تلقائياً على هذا الحاسوب أيضاً. وللاحتفاظ بنسخة احتياطية أو نقلها، استخدم «تصدير ملف الجولة» ثم «استيراد ملف جولة».</p>
+*{box-sizing:border-box}:root{--app-bg:#f4f2ec;--accent:#102b63;--gold:#c8a96a;--card-bg:#ffffff}body{margin:0;background:var(--app-bg);color:#17233b;font-family:Arial,sans-serif}header{background:var(--accent);color:white;text-align:center;padding:18px;border-bottom:5px solid var(--gold)}h1{margin:0}main{max-width:980px;margin:16px auto;padding:0 12px}.panel,.card{background:white;border:1px solid #ddd6c8;border-radius:12px;padding:14px;margin-bottom:12px}label{display:block;font-weight:bold;margin:10px 0 5px}select,button,input{font:inherit;padding:10px;border-radius:8px;border:1px solid #bbb}select{width:100%}input[type=number]{width:100%;max-width:220px;background:#fff;color:#17233b}button{background:var(--accent);color:white;border:0;margin:4px;cursor:pointer}.secondary{background:#e8e2d5;color:#17233b}.row{display:flex;flex-wrap:wrap;gap:6px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--card-min,270px),1fr));gap:10px}.card{background:var(--card-bg);border:2px solid var(--gold);break-inside:avoid;min-width:0;overflow:hidden}.card h3{text-align:center;color:var(--accent);margin:2px 0 9px}.grid{display:grid;width:100%;min-width:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.cell{min-width:0;overflow-wrap:anywhere;min-height:55px;border:1px solid #c8c8c8;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:12px;white-space:pre-line}.cell.called{background:#bfe8c9!important;border:2px solid #16834a;color:#103d24;font-weight:bold}.free{background:#f3e8cb;font-weight:bold}.winner{border-color:#16834a}.q{font-size:19px;line-height:1.55}.answer{display:none;background:#f4efdf;border-radius:8px;padding:10px;margin-top:8px}.hint{font-size:13px;color:#555}.appearance-grid>div{flex:1 1 190px;min-width:160px}.appearance-panel h3{margin:0 0 8px}.appearance-panel input[type=color]{max-width:none}.no-print{}@media print{body{background:white}header,.controls,#game{display:none!important}main{max-width:none;margin:0;padding:0}.cards{grid-template-columns:repeat(2,1fr);gap:8px}.card{box-shadow:none}}
+</style></head><body><header><h1 id="pageTitle">Bible Bingo | بينكو الكتاب المقدس</h1><p id="pageSubtitle">تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France</p></header><main>
+<section class="panel controls"><p id="introText">اختر موضوع الأسئلة واللغة وعدد البطاقات، ثم اضغط «إنشاء». تُنشأ البطاقات عشوائياً وتُسحب الأسئلة دون تكرار خلال الجولة. لا توجد بطاقة مضمونة الفوز.</p>
+<label id="categoryLabel">موضوع الأسئلة / Thème des questions</label><select id="category"><option value="nt">العهد الجديد / Nouveau Testament</option><option value="ot">العهد القديم / Ancien Testament</option><option value="all">العهد القديم والعهد الجديد / Les deux Testaments</option><option value="prayer">الصوم والصلاة / Jeûne et prière</option></select>
+<label id="uiLangLabel">لغة واجهة البرنامج / Interface language</label><select id="uiLang" onchange="applyUILanguage()"><option value="ar">العربية</option><option value="sy">ܣܘܪܝܝܐ</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="en">English</option><option value="nl">Nederlands</option><option value="sv">Svenska</option></select>
+<label id="questionLangLabel">لغة الأسئلة والبطاقات / Question and card language</label><select id="lang" onchange="if(QA.length)generate()"><option value="ar">العربية</option><option value="sy">ܣܘܪܝܝܐ — السريانية</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="en">English</option><option value="nl">Nederlands</option><option value="sv">Svenska</option><option value="both">العربية والفرنسية معاً</option></select>
+<label id="countLabel" for="count">عدد البطاقات / Nombre de cartes</label><input id="count" type="number" min="1" max="500" step="1" value="10" inputmode="numeric"><p class="hint">يمكنك اختيار أي عدد من 1 إلى 500 بطاقة، بما فيها 100 بطاقة أو أكثر.</p>
+<section class="panel appearance-panel" id="appearancePanel"><h3 id="appearanceTitle">تخصيص مظهر البرنامج والبطاقات</h3>
+<div class="row appearance-grid">
+<div><label id="bgLabel" for="bgColor">لون خلفية البرنامج</label><select id="bgColor" onchange="applyAppearance(true)"><option value="#f4f2ec">عاجي فاتح</option><option value="#e8eef7">أزرق هادئ</option><option value="#e8f1e9">أخضر فاتح</option><option value="#f4e9e9">وردي هادئ</option><option value="#252b36">داكن</option><option value="custom">لون مخصص</option></select><input id="bgCustom" type="color" value="#f4f2ec" aria-label="لون خلفية مخصص" onchange="applyAppearance(true)" style="display:none;width:100%;height:42px;padding:3px"></div>
+<div><label id="accentLabel" for="accentColor">اللون الرئيسي</label><input id="accentColor" type="color" value="#102b63" onchange="applyAppearance(true)" style="width:100%;height:42px;padding:3px"></div>
+<div><label id="goldLabel" for="borderColor">لون إطار البطاقات</label><input id="borderColor" type="color" value="#c8a96a" onchange="applyAppearance(true)" style="width:100%;height:42px;padding:3px"></div>
+<div><label id="sizeLabel" for="cardSize">حجم البطاقات</label><select id="cardSize" onchange="applyAppearance(true)"><option value="small">صغير – بطاقات أكثر في الصفحة</option><option value="medium" selected>متوسط</option><option value="large">كبير – خانات أكبر</option><option value="xlarge">كبير جداً</option></select></div>
+</div><p class="hint" id="appearanceHint">يمكنك تغيير الخلفية والألوان وحجم البطاقات في أي وقت. ستُطبّق الإعدادات على البطاقات الجديدة والطباعة والملف المحمّل.</p><button class="secondary" id="resetAppearanceBtn" type="button" onclick="resetAppearance()">استعادة المظهر الأصلي</button></section>
+<div class="row"><button id="generateBtn" onclick="generate()">إنشاء البطاقات / Générer</button><button id="downloadBtn" onclick="downloadCards()" class="secondary">تحميل البطاقات / Télécharger</button><button id="printBtn" onclick="window.print()" class="secondary">طباعة أو حفظ PDF</button></div>
+<div class="row"><button id="saveBtn" onclick="saveRound()">حفظ الجولة / Enregistrer</button><button id="restoreBtn" class="secondary" onclick="restoreRound()">استعادة الجولة / Restaurer</button><button id="exportBtn" class="secondary" onclick="exportRound()">تصدير الجولة إلى ملف / Exporter</button><button id="importBtn" class="secondary" onclick="document.getElementById('roundImport').click()">استيراد جولة / Importer</button><input id="roundImport" type="file" accept=".json,application/json" style="display:none" onchange="importRound(event)"></div>
+<p class="hint">تُحفظ الجولة تلقائياً على هذا الجهاز بعد إنشاء البطاقات وبعد كل سؤال. لنقل الجولة إلى جهاز آخر، استخدم «تصدير الجولة» ثم «استيراد جولة».</p>
 <p class="hint">مهم: اطبع البطاقات بعد الإنشاء. «تحميل البطاقات» ينزّل ملف HTML مستقلّاً للبطاقات. ومن نافذة الطباعة اختر «حفظ بصيغة PDF» إذا أردت ملف PDF.</p></section>
-<section class="panel" id="game"><h2>إدارة المسابقة وفحص الفوز</h2><p class="hint">🟩 عند طرح سؤال، تتحول خانة جوابه إلى اللون الأخضر في جميع البطاقات التي تحتوي عليه.</p>
+<section class="panel" id="game"><h2 id="gameTitle">إدارة المسابقة وفحص الفوز</h2><p class="hint">🟩 عند طرح سؤال، تتحول خانة جوابه إلى اللون الأخضر في جميع البطاقات التي تحتوي عليه.</p>
 <p class="hint">بعد كل سؤال اضغط «السؤال التالي» ليُسجَّل ضمن الأسئلة المطروحة. وعندما يعلن لاعب «بينكو»، اختر رقم بطاقته واضغط «فحص البطاقة».</p>
 <label>رقم البطاقة التي أعلنت الفوز</label><select id="checkCard"></select>
-<button onclick="checkWinner()">فحص البطاقة / Vérifier le Bingo</button><div id="checkResult" class="answer" style="display:block"></div>
-<h2>ترتيب الأسئلة / Ordre des questions</h2><p class="hint">تُختار الأسئلة من الموضوع المحدد عشوائياً، ولا يتكرر السؤال خلال الجولة.</p><div id="qorder"></div><button onclick="nextQ()">السؤال التالي / Question suivante</button><button class="secondary" onclick="speakCurrent()">🔊 استمع إلى السؤال / Écouter la question</button><button class="secondary" onclick="stopSpeech()">إيقاف الصوت / Arrêter</button><span id="speechStatus" class="hint" aria-live="polite"></span><button class="secondary" onclick="reveal()">إظهار الجواب</button><div id="current" class="q"></div><div id="ans" class="answer"></div></section>
+<button id="checkBtn" onclick="checkWinner()">فحص البطاقة / Vérifier le Bingo</button><div id="checkResult" class="answer" style="display:block"></div>
+<h2 id="orderTitle">ترتيب الأسئلة / Ordre des questions</h2><p class="hint">تُختار الأسئلة من الموضوع المحدد عشوائياً، ولا يتكرر السؤال خلال الجولة.</p><div id="qorder"></div><button id="nextBtn" onclick="nextQ()">السؤال التالي / Question suivante</button><button id="listenBtn" class="secondary" onclick="speakCurrent()">🔊 استمع إلى السؤال / Écouter la question</button><button id="stopBtn" class="secondary" onclick="stopSpeech()">إيقاف الصوت / Arrêter</button><span id="speechStatus" class="hint" aria-live="polite"></span><button id="revealBtn" class="secondary" onclick="reveal()">إظهار الجواب</button><div id="current" class="q"></div><div id="ans" class="answer"></div></section>
 <section id="cards" class="cards"></section></main>
 <script>
+// Interface language is independent from the question/card language.
+const UI_TEXT={
+ ar:{dir:'rtl',title:'بينكو الكتاب المقدس',subtitle:'تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France',intro:'اختر موضوع الأسئلة واللغة وعدد البطاقات، ثم اضغط «إنشاء». تُنشأ البطاقات عشوائياً وتُسحب الأسئلة دون تكرار خلال الجولة. لا توجد بطاقة مضمونة الفوز.',category:'موضوع الأسئلة',uiLang:'لغة واجهة البرنامج',questionLang:'لغة الأسئلة والبطاقات',count:'عدد البطاقات',generate:'إنشاء البطاقات',download:'تحميل البطاقات',print:'طباعة أو حفظ PDF',save:'حفظ الجولة',restore:'استعادة الجولة',export:'تصدير الجولة إلى ملف',import:'استيراد جولة',game:'إدارة المسابقة وفحص الفوز',check:'فحص البطاقة',order:'ترتيب الأسئلة',next:'السؤال التالي',listen:'استمع إلى السؤال',stop:'إيقاف الصوت',reveal:'إظهار الجواب'},
+ sy:{dir:'rtl',title:'ܒܝܢܓܘ ܕܟܬܒܐ ܩܕܝܫܐ',subtitle:'تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France',intro:'ܓܒܝ ܡܘܕܥܐ ܕܫܘܐ̈ܠܐ ܘܠܫܢܐ ܘܡܢܝܢܐ ܕܟܪ̈ܛܝܣܐ، ܘܠܚܘܕ «ܒܪܝ».',category:'ܡܘܕܥܐ ܕܫܘܐ̈ܠܐ',uiLang:'ܠܫܢܐ ܕܡܦܩܕܢܘܬܐ',questionLang:'ܠܫܢܐ ܕܫܘܐ̈ܠܐ ܘܟܪ̈ܛܝܣܐ',count:'ܡܢܝܢܐ ܕܟܪ̈ܛܝܣܐ',generate:'ܒܪܝ ܟܪ̈ܛܝܣܐ',download:'ܐܚܬ ܟܪ̈ܛܝܣܐ',print:'ܛܒܥ ܐܘ ܚܡܝ ܟـ PDF',save:'ܢܛܪ ܡܚܘܝܬܐ',restore:'ܗܦܟ ܡܚܘܝܬܐ',export:'ܦܘܩ ܡܚܘܝܬܐ ܠܦܘܠܝܐ',import:'ܥܒܪ ܡܚܘܝܬܐ',game:'ܕܒܪ ܡܫܚܩܐ ܘܒܕܘܩ ܙܟܝܐ',check:'ܒܕܘܩ ܟܪܛܝܣܐ',order:'ܣܕܪܐ ܕܫܘܐ̈ܠܐ',next:'ܫܘܐܠܐ ܕܒܬܪܗ',listen:'ܫܡܥ ܫܘܐܠܐ',stop:'ܟܘܬܫ ܩܠܐ',reveal:'ܓܠܐ ܦܘܢܝܐ'},
+ fr:{dir:'ltr',title:'Bible Bingo',subtitle:'تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France',intro:'Choisissez le thème, la langue des questions et le nombre de cartes, puis cliquez sur « Générer ».',category:'Thème des questions',uiLang:'Langue de l’interface',questionLang:'Langue des questions et des cartes',count:'Nombre de cartes',generate:'Générer les cartes',download:'Télécharger les cartes',print:'Imprimer ou enregistrer en PDF',save:'Enregistrer la partie',restore:'Restaurer la partie',export:'Exporter la partie',import:'Importer une partie',game:'Gestion du jeu et vérification du Bingo',check:'Vérifier la carte',order:'Ordre des questions',next:'Question suivante',listen:'Écouter la question',stop:'Arrêter le son',reveal:'Afficher la réponse'},
+ de:{dir:'ltr',title:'Bibel-Bingo',subtitle:'تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France',intro:'Wählen Sie ein Thema, die Fragensprache und die Anzahl der Karten und klicken Sie auf „Erstellen“.',category:'Fragenthema',uiLang:'Sprache der Benutzeroberfläche',questionLang:'Sprache der Fragen und Karten',count:'Anzahl der Karten',generate:'Karten erstellen',download:'Karten herunterladen',print:'Drucken oder als PDF speichern',save:'Runde speichern',restore:'Runde wiederherstellen',export:'Runde exportieren',import:'Runde importieren',game:'Spielverwaltung und Bingo-Prüfung',check:'Karte prüfen',order:'Reihenfolge der Fragen',next:'Nächste Frage',listen:'Frage anhören',stop:'Ton stoppen',reveal:'Antwort anzeigen'},
+ en:{dir:'ltr',title:'Bible Bingo',subtitle:'تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France',intro:'Choose the question topic, question language and number of cards, then select “Generate”.',category:'Question topic',uiLang:'Interface language',questionLang:'Question and card language',count:'Number of cards',generate:'Generate cards',download:'Download cards',print:'Print or save as PDF',save:'Save round',restore:'Restore round',export:'Export round',import:'Import round',game:'Game management and Bingo checking',check:'Check card',order:'Question order',next:'Next question',listen:'Listen to question',stop:'Stop audio',reveal:'Show answer'},
+ nl:{dir:'ltr',title:'Bijbel Bingo',subtitle:'تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France',intro:'Kies het vraagonderwerp, de vraagtaal en het aantal kaarten en klik op “Genereren”.',category:'Vraagonderwerp',uiLang:'Taal van de interface',questionLang:'Taal van vragen en kaarten',count:'Aantal kaarten',generate:'Kaarten genereren',download:'Kaarten downloaden',print:'Afdrukken of opslaan als PDF',save:'Ronde opslaan',restore:'Ronde herstellen',export:'Ronde exporteren',import:'Ronde importeren',game:'Spelbeheer en Bingo controleren',check:'Kaart controleren',order:'Volgorde van vragen',next:'Volgende vraag',listen:'Vraag beluisteren',stop:'Audio stoppen',reveal:'Antwoord tonen'},
+ sv:{dir:'ltr',title:'Bibelbingo',subtitle:'تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France',intro:'Välj frågeområde, frågespråk och antal kort och klicka på ”Skapa”.',category:'Frågeområde',uiLang:'Gränssnittsspråk',questionLang:'Språk för frågor och kort',count:'Antal kort',generate:'Skapa kort',download:'Ladda ner kort',print:'Skriv ut eller spara som PDF',save:'Spara omgång',restore:'Återställ omgång',export:'Exportera omgång',import:'Importera omgång',game:'Spelhantering och Bingokontroll',check:'Kontrollera kort',order:'Frågornas ordning',next:'Nästa fråga',listen:'Lyssna på frågan',stop:'Stoppa ljudet',reveal:'Visa svaret'}
+};
+const APPEARANCE_KEY='bibleBingoAppearance_v1';
+function getAppearance(){
+ const bg=document.getElementById('bgColor')?.value||'#f4f2ec';
+ return {bg:bg==='custom'?(document.getElementById('bgCustom')?.value||'#f4f2ec'):bg, bgMode:bg, bgCustom:document.getElementById('bgCustom')?.value||'#f4f2ec', accent:document.getElementById('accentColor')?.value||'#102b63', gold:document.getElementById('borderColor')?.value||'#c8a96a', size:document.getElementById('cardSize')?.value||'medium'};
+}
+function setAppearanceControls(a){
+ if(!a)return;
+ const bg=document.getElementById('bgColor'); if(bg)bg.value=a.bgMode||a.bg||'#f4f2ec';
+ const custom=document.getElementById('bgCustom'); if(custom)custom.value=a.bgCustom||a.bg||'#f4f2ec';
+ const accent=document.getElementById('accentColor'); if(accent)accent.value=a.accent||'#102b63';
+ const gold=document.getElementById('borderColor'); if(gold)gold.value=a.gold||'#c8a96a';
+ const size=document.getElementById('cardSize'); if(size)size.value=a.size||'medium';
+}
+function applyAppearance(save=true){
+ const a=getAppearance(),root=document.documentElement;
+ root.style.setProperty('--app-bg',a.bg);
+ root.style.setProperty('--accent',a.accent);
+ root.style.setProperty('--gold',a.gold);
+ const dark=(function(){const h=a.bg.replace('#','');if(h.length!==6)return false;const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000<135;})();
+ document.body.style.color=dark?'#f4f4f4':'#17233b';
+ const panel=document.getElementById('appearancePanel'); if(panel)panel.style.color=dark?'#f4f4f4':'#17233b';
+ const custom=document.getElementById('bgCustom'); if(custom)custom.style.display=document.getElementById('bgColor').value==='custom'?'block':'none';
+ const sizes={small:{min:'220px',height:'43px',font:'10px',padding:'10px'},medium:{min:'270px',height:'55px',font:'12px',padding:'14px'},large:{min:'320px',height:'70px',font:'14px',padding:'16px'},xlarge:{min:'380px',height:'86px',font:'16px',padding:'18px'}};
+ const z=sizes[a.size]||sizes.medium;
+ root.style.setProperty('--card-min',z.min);
+ document.querySelectorAll('.cell').forEach(e=>{e.style.minHeight=z.height;e.style.fontSize=z.font});
+ document.querySelectorAll('.card').forEach(e=>e.style.padding=z.padding);
+ if(save){try{localStorage.setItem(APPEARANCE_KEY,JSON.stringify(a));}catch(e){} if(QA.length&&cardData.length)saveRound(false);}
+}
+function resetAppearance(){
+ setAppearanceControls({bg:'#f4f2ec',bgMode:'#f4f2ec',bgCustom:'#f4f2ec',accent:'#102b63',gold:'#c8a96a',size:'medium'});
+ applyAppearance(true);
+}
+function restoreAppearance(){try{const a=JSON.parse(localStorage.getItem(APPEARANCE_KEY)||'null');if(a)setAppearanceControls(a);}catch(e){} applyAppearance(false);}
+function applyUILanguage(){
+ const l=document.getElementById('uiLang')?.value||'ar',t=UI_TEXT[l]||UI_TEXT.ar;
+ document.documentElement.lang=l;document.documentElement.dir=t.dir;
+ const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+ put('uiLangLabel',t.uiLang);put('questionLangLabel',t.questionLang);put('categoryLabel',t.category);put('countLabel',t.count);
+ put('pageTitle',t.title);put('pageSubtitle',t.subtitle);put('introText',t.intro);put('gameTitle',t.game);put('orderTitle',t.order);
+ const ap={ar:['تخصيص مظهر البرنامج والبطاقات','لون خلفية البرنامج','اللون الرئيسي','لون إطار البطاقات','حجم البطاقات','يمكنك تغيير الخلفية والألوان وحجم البطاقات في أي وقت. ستُطبّق الإعدادات على البطاقات الجديدة والطباعة والملف المحمّل.','استعادة المظهر الأصلي'],fr:['Personnaliser l’apparence et les cartes','Couleur de fond du programme','Couleur principale','Couleur du cadre des cartes','Taille des cartes','Modifiez le fond, les couleurs et la taille. Les réglages s’appliquent aux cartes, à l’impression et au fichier téléchargé.','Réinitialiser l’apparence'],en:['Customize app and card appearance','App background color','Main color','Card border color','Card size','Change the background, colors and card size. Settings apply to cards, printing and downloaded files.','Restore original appearance']}; const a=ap[l]||ap.en; ['appearanceTitle','bgLabel','accentLabel','goldLabel','sizeLabel','appearanceHint','resetAppearanceBtn'].forEach((id,i)=>put(id,a[i]));
+ ['generateBtn','downloadBtn','printBtn','saveBtn','restoreBtn','exportBtn','importBtn','checkBtn','nextBtn','listenBtn','stopBtn','revealBtn'].forEach((id,i)=>put(id,[t.generate,t.download,t.print,t.save,t.restore,t.export,t.import,t.check,t.next,t.listen,t.stop,t.reveal][i]));
+}
 const NT_MATTHEW=[["من هم فقراء الروح؟", "فقراء الروح", "Qui sont les pauvres en esprit ?", "Les pauvres en esprit", "متى 5:3"], ["ماذا يرث الودعاء؟", "الأرض", "Que recevront les doux ?", "La terre", "متى 5:5"], ["من يشبعهم الله؟", "الجياع والعطاش إلى البر", "Qui Dieu rassasiera-t-il ?", "Ceux qui ont faim et soif de justice", "متى 5:6"], ["من يُدعى أبناء الله؟", "صانعو السلام", "Qui seront appelés fils de Dieu ?", "Ceux qui procurent la paix", "متى 5:9"], ["بماذا شبّه يسوع تلاميذه؟", "ملح الأرض ونور العالم", "À quoi Jésus compare-t-il ses disciples ?", "Au sel de la terre et à la lumière du monde", "متى 5:13-14"], ["أين يوضع السراج؟", "على المنارة", "Où place-t-on la lampe ?", "Sur le chandelier", "متى 5:15"], ["ماذا تمجّد الأعمال الصالحة؟", "الآب الذي في السماوات", "Qui les bonnes œuvres glorifient-elles ?", "Le Père qui est dans les cieux", "متى 5:16"], ["هل جاء يسوع لينقض الناموس أم ليكمل؟", "ليكمل", "Jésus est-il venu abolir ou accomplir la loi ?", "L’accomplir", "متى 5:17"], ["ماذا نفعل قبل تقديم القربان إذا تذكرنا خصومة؟", "نصالح أخانا", "Que faire avant l’offrande si un frère a quelque chose contre nous ?", "Se réconcilier avec son frère", "متى 5:23-24"], ["ماذا نعمل تجاه أعدائنا؟", "نحبهم", "Que devons-nous faire envers nos ennemis ?", "Les aimer", "متى 5:44"], ["لمن نصلي؟", "لمن يسيئون إلينا ويطردوننا", "Pour qui devons-nous prier ?", "Pour ceux qui nous maltraitent et nous persécutent", "متى 5:44"], ["كيف نكون مثل أبينا السماوي؟", "كاملين", "Comment devons-nous être comme notre Père céleste ?", "Parfaits", "متى 5:48"], ["ما الذي حذّر منه يسوع في متى 5:22؟", "الغضب والإهانة", "Contre quoi Jésus met-il en garde en Matthieu 5:22 ?", "La colère et l’insulte", "متى 5:22"], ["أين ينبغي أن يضيء نورنا؟", "قدام الناس", "Où notre lumière doit-elle briller ?", "Devant les hommes", "متى 5:16"], ["ماذا نفعل لمن يطلب أن يقترض منا؟", "لا نعرض عنه", "Que faire à celui qui veut emprunter ?", "Ne pas se détourner de lui", "متى 5:42"], ["هل نحب القريب فقط؟", "لا، نحب الأعداء أيضاً", "Aimons-nous seulement notre prochain ?", "Non, aussi nos ennemis", "متى 5:44"], ["بماذا شبّه يسوع التلاميذ في العالم؟", "النور", "Quelle image Jésus utilise-t-il pour ses disciples dans le monde ?", "La lumière", "متى 5:14"], ["ماذا قال عن الحلف؟", "لا تحلفوا البتة", "Que dit Jésus au sujet des serments ?", "Ne jurez pas du tout", "متى 5:34"], ["ماذا تكون كلمتنا بحسب تعليم يسوع؟", "نعم نعم، لا لا", "Quelle doit être notre parole ?", "Oui, oui ; non, non", "متى 5:37"], ["ماذا قال يسوع عن العين؟", "العين بالعين ذُكرَت ثم دعا لعدم مقاومة الشرير", "Quelle ancienne règle est évoquée ?", "Œil pour œil, puis Jésus enseigne de ne pas rendre le mal", "متى 5:38-39"], ["ماذا نفعل إذا لطمنا أحد على خدنا الأيمن؟", "نحوّل له الآخر أيضاً", "Que faire si quelqu’un nous frappe sur la joue droite ?", "Présenter aussi l’autre joue", "متى 5:39"], ["ماذا نفعل لمن يسخرنا ميلاً واحداً؟", "نذهب معه اثنين", "Que faire si quelqu’un nous force à faire un mille ?", "En faire deux avec lui", "متى 5:41"], ["ماذا نعطي لمن يسألنا؟", "نعطيه", "Que faire à celui qui demande ?", "Lui donner", "متى 5:42"], ["على من يشرق الله شمسه؟", "على الأشرار والصالحين", "Sur qui Dieu fait-il lever son soleil ?", "Sur les méchants et les bons", "متى 5:45"], ["من يحبون الذين يحبونهم فقط؟", "العشارون أيضاً", "Qui aiment aussi ceux qui les aiment ?", "Les publicains aussi", "متى 5:46"]];
 
 const OT=[
@@ -108,6 +170,31 @@ const PRAYER=[
 ["ماذا قال يسوع عن نوع من الشياطين في بعض الترجمات؟","لا يخرج إلا بالصلاة والصوم","Que dit Jésus au sujet de certains esprits dans certaines traductions ?","Ils ne sortent que par la prière et le jeûne","متى 17:21"]
 ];
 let QA=[];
+const TRANSLATE_LANGS={de:'de',en:'en',nl:'nl',sv:'sv'};
+const TRANSLATION_CACHE_KEY='bibleBingoTranslations_v1';
+let translationCache={};
+try{translationCache=JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY)||'{}')||{};}catch(e){translationCache={};}
+async function translateOne(text,target){
+  const key=target+'|'+text; if(translationCache[key]) return translationCache[key];
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl='+target+'&dt=t&q='+encodeURIComponent(text);
+  const response=await fetch(url); if(!response.ok) throw new Error('Translation service unavailable');
+  const data=await response.json(); const result=(data[0]||[]).map(x=>x[0]||'').join('').trim();
+  if(!result) throw new Error('Empty translation');
+  translationCache[key]=result; try{localStorage.setItem(TRANSLATION_CACHE_KEY,JSON.stringify(translationCache));}catch(e){}
+  return result;
+}
+async function translateBank(bank,target){
+  const langCode=TRANSLATE_LANGS[target];
+  if(!langCode) return bank;
+  const out=[]; let completed=0;
+  for(const q of bank){
+    const nq=[...q];
+    nq[5]=await translateOne(q[2],langCode); nq[6]=await translateOne(q[3],langCode);
+    out.push(nq); completed++;
+    const cur=document.getElementById('current'); if(cur)cur.textContent='جارٍ تجهيز ترجمة الأسئلة: '+completed+' / '+bank.length+'…';
+  }
+  return out;
+}
 function selectedBank(){
  const c=document.getElementById('category').value;
  if(c==='ot') return OT;
@@ -127,9 +214,105 @@ function safeOtherCard(firstFive){
  }
  return [0,2,5,7,10];
 }
-function generate(){
-  QA=selectedBank();
+const ROUND_STORAGE_KEY='bibleBingoSavedRound_v2';
+function questionKey(q){return JSON.stringify(q);}
+function saveRound(showMessage=false){
+  if(!QA.length || !cardData.length){if(showMessage)alert('لا توجد جولة لحفظها. أنشئ البطاقات أولاً.');return null;}
+  const state={
+    version:2, appearance:getAppearance(), category:document.getElementById('category').value,
+    lang:lang, uiLang:document.getElementById('uiLang').value, count:document.getElementById('count').value,
+    QA:QA, callOrder:callOrder, priorityRemaining:priorityRemaining,
+    restRemaining:restRemaining, pos:pos,
+    cardData:cardData, called:Array.from(called),
+    currentQuestion:currentQuestion,
+    cardsHTML:document.getElementById('cards').innerHTML,
+    qorder:document.getElementById('qorder').textContent,
+    currentText:document.getElementById('current').textContent,
+    ansText:document.getElementById('ans').textContent,
+    ansDisplay:document.getElementById('ans').style.display,
+    checkResultHTML:document.getElementById('checkResult').innerHTML,
+    checkResultStyle:document.getElementById('checkResult').getAttribute('style'),
+    checkCardHTML:document.getElementById('checkCard').innerHTML,
+    checkCardValue:document.getElementById('checkCard').value
+  };
+  try{localStorage.setItem(ROUND_STORAGE_KEY,JSON.stringify(state));}
+  catch(e){if(showMessage)alert('تعذّر حفظ الجولة في هذا المتصفح. استخدم «تصدير الجولة إلى ملف».');return null;}
+  if(showMessage)alert('تم حفظ الجولة على هذا الجهاز. وللاحتفاظ بنسخة على جهاز آخر، صدّرها إلى ملف JSON.');
+  return state;
+}
+function loadRoundData(state,showMessage=false){
+  if(!state || state.version!==2 || !Array.isArray(state.QA) || !Array.isArray(state.cardData))return false;
+  const byKey=new Map(state.QA.map(q=>[questionKey(q),q]));
+  const mapList=list=>(list||[]).map(q=>byKey.get(questionKey(q))).filter(Boolean);
+  QA=state.QA;
+  callOrder=mapList(state.callOrder);
+  priorityRemaining=mapList(state.priorityRemaining);
+  restRemaining=mapList(state.restRemaining);
+  cardData=(state.cardData||[]).map(row=>row.map(q=>q?byKey.get(questionKey(q)):null));
+  called=new Set(mapList(state.called));
+  currentQuestion=state.currentQuestion?byKey.get(questionKey(state.currentQuestion))||null:null;
+  pos=Number.isFinite(state.pos)?state.pos:-1;
+  lang=state.lang||'ar';
+  document.getElementById('uiLang').value=state.uiLang||'ar';applyUILanguage();
+  document.getElementById('category').value=state.category||'nt';
+  document.getElementById('lang').value=lang;
+  document.getElementById('count').value=state.count||cardData.length;
+  document.getElementById('cards').innerHTML=state.cardsHTML||'';
+  if(state.appearance) setAppearanceControls(state.appearance); applyAppearance(false);
+  document.getElementById('qorder').textContent=state.qorder||'';
+  document.getElementById('current').textContent=state.currentText||'';
+  document.getElementById('ans').textContent=state.ansText||'';
+  document.getElementById('ans').style.display=state.ansDisplay||'none';
+  document.getElementById('checkResult').innerHTML=state.checkResultHTML||'';
+  if(state.checkResultStyle!==null && state.checkResultStyle!==undefined)
+    document.getElementById('checkResult').setAttribute('style',state.checkResultStyle);
+  document.getElementById('checkCard').innerHTML=state.checkCardHTML||'';
+  if(state.checkCardValue!==undefined)document.getElementById('checkCard').value=state.checkCardValue;
+  stopSpeech();
+  if(showMessage)alert('تمت استعادة الجولة المحفوظة، مع البطاقات والأسئلة التي طُرحت.');
+  return true;
+}
+function restoreRound(){
+  try{
+    const raw=localStorage.getItem(ROUND_STORAGE_KEY);
+    if(!raw){alert('لا توجد جولة محفوظة على هذا الجهاز.');return false;}
+    if(!loadRoundData(JSON.parse(raw),true)){alert('ملف الجولة المحفوظة غير صالح أو من إصدار مختلف.');return false;}
+    return true;
+  }catch(e){alert('تعذّرت استعادة الجولة المحفوظة.');return false;}
+}
+function exportRound(){
+  const state=saveRound(false);
+  if(!state){alert('أنشئ البطاقات أولاً ثم صدّر الجولة.');return;}
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Bible-Bingo-Round.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importRound(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const state=JSON.parse(reader.result);
+      if(!loadRoundData(state,false)){alert('ملف الجولة غير صالح أو غير متوافق.');return;}
+      localStorage.setItem(ROUND_STORAGE_KEY,JSON.stringify(state));
+      alert('تم استيراد الجولة واستعادتها بنجاح.');
+    }catch(e){alert('تعذّرت قراءة ملف الجولة.');}
+    event.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+async function generate(){
+  const sourceBank=selectedBank();
   lang=document.getElementById('lang').value;
+  if(['de','en','nl','sv'].includes(lang)){
+    document.getElementById('current').textContent='جارٍ ترجمة بنك الأسئلة إلى اللغة المختارة. يلزم الاتصال بالإنترنت عند أول استخدام…';
+    try{QA=await translateBank(sourceBank,lang);}catch(err){alert('تعذّرت ترجمة الأسئلة تلقائياً. تحقق من اتصال الإنترنت ثم حاول مجدداً.');document.getElementById('current').textContent='تعذّرت الترجمة.';return;}
+  }else if(lang==='sy'){
+    alert('السريانية متاحة لواجهة البرنامج، لكن خدمة الترجمة الآلية المستخدمة لا توفر ترجمة موثوقة إلى السريانية. اختر لغة أخرى للأسئلة أو استخدم العربية/الفرنسية إلى حين إدخال ترجمة سريانية كنسية مُراجَعة.');
+    document.getElementById('lang').value='ar'; lang='ar'; QA=sourceBank;
+  }else{QA=sourceBank;}
   callOrder=shuffle(QA);
   pos=-1;
   priorityRemaining=[];
@@ -159,7 +342,7 @@ function generate(){
     let card=document.createElement('article');
     card.className='card';
     let h=document.createElement('h3');
-    h.textContent=(lang==='fr'?'Carte ':'بطاقة ')+(k+1);
+    h.textContent=(lang==='fr'?'Carte ':lang==='de'?'Karte ':lang==='en'?'Card ':lang==='nl'?'Kaart ':lang==='sv'?'Kort ':'بطاقة ')+(k+1);
     card.appendChild(h);
     let grid=document.createElement('div');
     grid.className='grid';
@@ -180,125 +363,17 @@ function generate(){
   for(let i=0;i<n;i++){
     let o=document.createElement('option');
     o.value=i;
-    o.textContent=(lang==='fr'?'Carte ':'البطاقة رقم ')+(i+1);
+    o.textContent=(lang==='fr'?'Carte ':lang==='de'?'Karte ':lang==='en'?'Card ':lang==='nl'?'Kaart ':lang==='sv'?'Kort ':'البطاقة رقم ')+(i+1);
     sel.appendChild(o);
   }
   document.getElementById('current').textContent='تم إنشاء البطاقات عشوائياً. ابدأ بسحب الأسئلة.';
   document.getElementById('ans').style.display='none';
   document.getElementById('checkResult').textContent='لم تُطرح أسئلة بعد.';
-   saveRound(true);
+   applyAppearance(false);
+   saveRound(false);
 }
-
-const ROUND_STORAGE_KEY='bibleBingoSavedRound_v1';
-function qKey(q){return q ? JSON.stringify(q) : null;}
-function roundSnapshot(){
-  return {
-    version:1,
-    savedAt:new Date().toISOString(),
-    category:document.getElementById('category').value,
-    count:cardData.length,
-    lang,
-    QA,
-    callOrder,
-    restRemaining,
-    pos,
-    cardData,
-    called:[...called].map(qKey),
-    currentQuestion:qKey(currentQuestion)
-  };
-}
-function saveRound(silent=false){
-  if(!QA.length || !cardData.length){
-    if(!silent) alert('أنشئ البطاقات أولاً ثم احفظ الجولة.');
-    return false;
-  }
-  try{
-    localStorage.setItem(ROUND_STORAGE_KEY,JSON.stringify(roundSnapshot()));
-    if(!silent) alert('تم حفظ الجولة بنجاح على هذا الحاسوب. يمكنك إغلاق البرنامج وفتحه لاحقاً.');
-    return true;
-  }catch(e){
-    if(!silent) alert('تعذّر الحفظ في المتصفح. استخدم «تصدير ملف الجولة» للاحتفاظ بنسخة.');
-    return false;
-  }
-}
-function restoreRound(){
-  let raw;
-  try{raw=localStorage.getItem(ROUND_STORAGE_KEY);}catch(e){}
-  if(!raw){alert('لا توجد جولة محفوظة على هذا الحاسوب. إذا كان لديك ملف JSON، اضغط «استيراد ملف جولة».');return;}
-  try{loadRoundData(JSON.parse(raw));alert('تمت استعادة الجولة المحفوظة، بالبطاقات وترتيب الأسئلة نفسه.');}
-  catch(e){alert('تعذّرت قراءة الجولة المحفوظة أو أن ملفها غير صالح.');}
-}
-function exportRound(){
-  if(!QA.length || !cardData.length){alert('أنشئ البطاقات أولاً.');return;}
-  const blob=new Blob([JSON.stringify(roundSnapshot(),null,2)],{type:'application/json;charset=utf-8'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='Bible-Bingo-Round.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function importRound(event){
-  const file=event.target.files && event.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    try{
-      loadRoundData(JSON.parse(reader.result));
-      saveRound(true);
-      alert('تم استيراد الجولة واستعادتها بنجاح، وحُفظت أيضاً على هذا الحاسوب.');
-    }catch(e){alert('الملف غير صالح أو لا يحتوي على جولة Bible Bingo محفوظة.');}
-    event.target.value='';
-  };
-  reader.onerror=()=>{alert('تعذّر قراءة الملف.');event.target.value='';};
-  reader.readAsText(file);
-}
-function loadRoundData(data){
-  if(!data || data.version!==1 || !Array.isArray(data.QA) || !Array.isArray(data.cardData) || !Array.isArray(data.callOrder) || !Array.isArray(data.restRemaining)) throw new Error('Invalid round');
-  const map=new Map(data.QA.map(q=>[qKey(q),q]));
-  const mapList=list=>list.map(q=>map.get(qKey(q))).filter(Boolean);
-  QA=data.QA;
-  callOrder=mapList(data.callOrder);
-  restRemaining=mapList(data.restRemaining);
-  cardData=data.cardData.map(row=>row.map(q=>q ? map.get(qKey(q)) || null : null));
-  called=new Set((data.called||[]).map(k=>map.get(k)).filter(Boolean));
-  currentQuestion=data.currentQuestion ? map.get(data.currentQuestion)||null : null;
-  pos=Number.isFinite(data.pos)?data.pos:-1;
-  lang=data.lang||'ar';
-  document.getElementById('category').value=data.category||'nt';
-  document.getElementById('lang').value=lang;
-  document.getElementById('count').value=cardData.length;
-  renderRound();
-}
-function renderRound(){
-  const root=document.getElementById('cards');
-  root.innerHTML='';
-  cardData.forEach((cells,k)=>{
-    const card=document.createElement('article');card.className='card';
-    const h=document.createElement('h3');h.textContent=(lang==='fr'?'Carte ':'بطاقة ')+(k+1);card.appendChild(h);
-    const grid=document.createElement('div');grid.className='grid';
-    for(let p=0;p<25;p++){
-      const d=document.createElement('div');
-      d.className='cell'+(p===12?' free':'');
-      if(p===12)d.textContent=lang==='fr'?'LIBRE':lang==='both'?'مجاني\\nLIBRE':'مجاني';
-      else if(cells[p]){d.textContent=answer(cells[p]);if(called.has(cells[p]))d.classList.add('called');}
-      grid.appendChild(d);
-    }
-    card.appendChild(grid);root.appendChild(card);
-  });
-  const sel=document.getElementById('checkCard');sel.innerHTML='';
-  for(let i=0;i<cardData.length;i++){
-    const o=document.createElement('option');o.value=i;o.textContent=(lang==='fr'?'Carte ':'البطاقة رقم ')+(i+1);sel.appendChild(o);
-  }
-  document.getElementById('qorder').textContent='تمت استعادة الجولة. الأسئلة المتبقية: '+restRemaining.length+'؛ الأسئلة المطروحة: '+called.size+'.';
-  document.getElementById('current').textContent=currentQuestion
-    ? 'السؤال '+(pos+1)+': '+question(currentQuestion)+' ('+currentQuestion[4]+')'
-    : 'تمت استعادة البطاقات. ابدأ بسحب السؤال التالي.';
-  const ans=document.getElementById('ans');
-  ans.textContent=currentQuestion?'الجواب: '+answer(currentQuestion)+' — '+currentQuestion[4]:'';
-  ans.style.display='none';
-  document.getElementById('checkResult').textContent='تمت استعادة '+called.size+' سؤالاً مطروحاً.';
-}
-
-function question(q){return lang==='fr'?q[2]:lang==='both'?q[0]+' / '+q[2]:q[0]}
-function answer(q){return lang==='fr'?q[3]:lang==='both'?q[1]+'\n'+q[3]:q[1]}
+function question(q){const ix={de:5,en:5,nl:5,sv:5};return ['de','en','nl','sv'].includes(lang)?(q[5]||q[2]):lang==='fr'?q[2]:lang==='both'?q[0]+' / '+q[2]:q[0]}
+function answer(q){return ['de','en','nl','sv'].includes(lang)?(q[6]||q[3]):lang==='fr'?q[3]:lang==='both'?q[1]+'\n'+q[3]:q[1]}
 function nextQ(){
   if(!callOrder.length)generate();
   if(!restRemaining.length){
@@ -324,7 +399,7 @@ function nextQ(){
   });
 
   document.getElementById('checkResult').textContent='تم تسجيل '+called.size+' سؤالاً مطروحاً. الخانات الخضراء هي الأجوبة التي ظهرت في البطاقات.';
-   saveRound(true);
+   saveRound(false);
 }
 function checkWinner(){
   const n=Number(document.getElementById('checkCard').value);
@@ -384,11 +459,8 @@ function speakCurrent(){
   // This lets the host change to French/bilingual mode without rebuilding the cards.
   lang=document.getElementById('lang').value;
   const q=currentQuestion;
-  const parts=lang==='fr'
-    ? [{text:q[2],locale:'fr-FR'}]
-    : lang==='both'
-      ? [{text:q[0],locale:'ar'}, {text:q[2],locale:'fr-FR'}]
-      : [{text:q[0],locale:'ar'}];
+  const voiceLocale={de:'de-DE',en:'en-US',nl:'nl-NL',sv:'sv-SE'};
+  const parts=['de','en','nl','sv'].includes(lang)?[{text:question(q),locale:voiceLocale[lang]}]:lang==='fr'? [{text:q[2],locale:'fr-FR'}]:lang==='both'?[{text:q[0],locale:'ar'},{text:q[2],locale:'fr-FR'}]:[{text:q[0],locale:'ar'}];
   const status=document.getElementById('speechStatus');
   if(status) status.textContent='جارٍ الاتصال بخدمة الصوت وتشغيل السؤال ببطء… / Connexion au service vocal…';
   let index=0;
@@ -426,8 +498,10 @@ function downloadCards(){
  const cards=document.getElementById('cards').innerHTML;
  if(!cards.trim()){alert('أنشئ البطاقات أولاً');return}
  const css=document.querySelector('style').textContent;
- const doc='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bible Bingo Cards</title><style>'+css+'</style><body><header><h1>Bible Bingo | بينكو الكتاب المقدس</h1></header><main><section class="cards">'+cards+'</section></main></body></html>';
+ const ap=getAppearance(); const cardMin=({small:'220px',medium:'270px',large:'320px',xlarge:'380px'})[ap.size]||'270px'; const doc='<!doctype html><html lang="'+(lang==='both'?'ar':lang)+'" dir="'+(['ar','sy','both'].includes(lang)?'rtl':'ltr')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bible Bingo Cards</title><style>'+css+'</style><body style="--app-bg:'+ap.bg+';--accent:'+ap.accent+';--gold:'+ap.gold+';--card-min:'+cardMin+';background:'+ap.bg+'"><header><h1 id="pageTitle">Bible Bingo | بينكو الكتاب المقدس</h1><p>تصميم الأب بولس عيسى | Pére Paul Eesa / Tours-France</p></header><main><section class="cards">'+cards+'</section></main></body></html>';
  const blob=new Blob([doc],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Bible-Bingo-Cards.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
-if(localStorage.getItem(ROUND_STORAGE_KEY)){restoreRound();}else{generate();}
+if(!(()=>{try{const raw=localStorage.getItem(ROUND_STORAGE_KEY);return raw?loadRoundData(JSON.parse(raw),false):false;}catch(e){return false;}})())generate();
+restoreAppearance();
+applyUILanguage();
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(e=>console.warn('SW registration failed',e)));}</script></body></html>
